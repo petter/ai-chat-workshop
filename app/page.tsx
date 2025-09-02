@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
-import { ChatInput } from "../components/chat-input";
-import { ChatMessage } from "../components/chat-message";
+import { Chat } from "@/components/chat";
 import type { Message } from "../types/chat";
 
 const dummyMessages: Message[] = [
@@ -30,12 +29,6 @@ const dummyMessages: Message[] = [
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>(dummyMessages);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: when messages change we want to scroll to the newest message
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
 
   return (
     <div className="flex flex-col h-screen max-w-4xl mx-auto">
@@ -43,14 +36,8 @@ export default function Home() {
         <h1 className="text-xl font-semibold">AI Chat</h1>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.map((message) => (
-          <ChatMessage key={message.id} message={message} />
-        ))}
-        <div ref={messagesEndRef} />
-      </div>
-
-      <ChatInput
+      <Chat
+        messages={messages}
         onSendMessage={(content: string) => {
           const userMessage: Message = {
             id: Date.now().toString(),
