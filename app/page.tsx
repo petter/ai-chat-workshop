@@ -1,31 +1,30 @@
 "use client";
 
 import { useState } from "react";
+import z from "zod/v4";
 
 import { Chat } from "@/components/chat";
-import type { Message } from "../types/chat";
+import { Message } from "./message-schema";
 
 const dummyMessages: Message[] = [
   {
-    id: "1",
     content: "Hello! How can I help you today?",
-    role: "agent",
-    timestamp: new Date(Date.now() - 5 * 60 * 1000),
+    role: "assistant",
   },
   {
-    id: "2",
     content: "I need help with my Next.js project",
     role: "user",
-    timestamp: new Date(Date.now() - 3 * 60 * 1000),
   },
   {
-    id: "3",
     content:
       "I'd be happy to help! What specifically would you like to work on?",
-    role: "agent",
-    timestamp: new Date(Date.now() - 2 * 60 * 1000),
+    role: "assistant",
   },
 ];
+
+const responseSchema = z.object({
+  messages: z.array(Message),
+});
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>(dummyMessages);
@@ -38,26 +37,20 @@ export default function Home() {
 
       <Chat
         messages={messages}
-        onSendMessage={(content: string) => {
+        onSendMessage={async (content: string) => {
           const userMessage: Message = {
-            id: Date.now().toString(),
             content,
             role: "user",
-            timestamp: new Date(),
           };
 
           setMessages((prev) => [...prev, userMessage]);
-
-          setTimeout(() => {
-            const aiMessage: Message = {
-              id: (Date.now() + 1).toString(),
-              content:
-                "This is a dummy AI response. In a real implementation, this would be connected to an AI service.",
-              role: "agent",
-              timestamp: new Date(),
-            };
-            setMessages((prev) => [...prev, aiMessage]);
-          }, 1000);
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            body: JSON.stringify({ messages: [...messages, userMessage] }),
+          });
+          const responseBody = await response.json();
+          const { messages: newMessages } = responseSchema.parse(responseBody);
+          setMessages(newMessages);
         }}
       />
     </div>

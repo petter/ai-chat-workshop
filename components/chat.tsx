@@ -1,5 +1,6 @@
-import type { Message } from "@/types/chat";
 import { useEffect, useRef } from "react";
+
+import type { Message } from "@/app/message-schema";
 import { ChatMessage } from "./chat-message";
 import { ChatInput } from "./chat-input";
 
@@ -18,8 +19,9 @@ export function Chat({ messages, onSendMessage }: Props) {
   return (
     <div>
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.map((message) => (
-          <ChatMessage key={message.id} message={message} />
+        {messages.map((message, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: messages don't change order
+          <ChatMessage key={i} message={message} />
         ))}
         <div ref={messagesEndRef} />
       </div>

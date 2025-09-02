@@ -1,4 +1,4 @@
-import type { Message } from "../types/chat";
+import type { Message } from "@/app/message-schema";
 
 interface ChatMessageProps {
   message: Message;
@@ -20,9 +20,9 @@ export function ChatMessage({ message }: ChatMessageProps) {
         }`}
       >
         <p className="text-sm">{message.content}</p>
-        <span className="text-xs opacity-70">
+        {/* <span className="text-xs opacity-70">
           {timeFormatter.format(message.timestamp)}
-        </span>
+        </span> */}
       </div>
     </div>
   );
