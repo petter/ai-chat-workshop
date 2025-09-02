@@ -10,15 +10,19 @@ const requestBody = z.object({
 export async function POST(request: Request) {
   const body = await request.json();
   const { messages } = requestBody.parse(body);
-  const lastMessage = messages.at(-1);
+  try {
+    // Change me
+    const responseMessage = messages.at(-1)?.content ?? "";
 
-  return NextResponse.json({
-    messages: [
-      ...messages,
-      {
-        content: lastMessage?.content ?? "",
-        role: "assistant",
-      } satisfies Message,
-    ],
-  });
+    return NextResponse.json({
+      messages: [
+        ...messages,
+        { role: "assistant", content: responseMessage },
+      ] satisfies Message[],
+    });
+  } catch (e) {
+    return NextResponse.json({
+      error: (e as Error).message,
+    });
+  }
 }
