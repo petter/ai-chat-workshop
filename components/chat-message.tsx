@@ -4,11 +4,6 @@ interface ChatMessageProps {
   message: Message;
 }
 
-const timeFormatter = new Intl.DateTimeFormat("en-US", {
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
 export function ChatMessage({ message }: ChatMessageProps) {
   const isUser = message.role === "user";
 
@@ -20,9 +15,6 @@ export function ChatMessage({ message }: ChatMessageProps) {
         }`}
       >
         <p className="text-sm">{message.content}</p>
-        {/* <span className="text-xs opacity-70">
-          {timeFormatter.format(message.timestamp)}
-        </span> */}
       </div>
     </div>
   );
